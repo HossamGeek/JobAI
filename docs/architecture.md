@@ -1,5 +1,20 @@
 # Architecture and File Placement
 
+## Application responsibilities
+
+The repository contains three NestJS application entrypoints. They compose and bootstrap modules; feature
+and business logic belongs in `libs/`.
+
+- `apps/api`: public HTTP REST API, including request validation, authentication, and routing.
+- `apps/whatsapp-gateway`: standalone process for persistent WhatsApp socket connections and translation
+  of inbound and outbound events.
+- `apps/worker`: standalone background process for task and queue processing.
+- `libs/`: authoritative home for reusable feature and business logic, domain services, entities, and
+  shared contracts.
+
+Keep application entrypoints thin. Do not place feature rules, domain services, or persistence contracts
+in an app bootstrap file; compose the appropriate library modules there instead.
+
 ## Shared and feature-private contracts
 
 Contracts used by multiple applications or features belong in the appropriate public library under

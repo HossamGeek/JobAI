@@ -11,6 +11,12 @@ coverage/
 .env.*
 !.env.example
 
+# Local authentication and session state
+auth_info_baileys/
+auth_info/
+sessions/
+*.session
+
 # Logs
 logs/
 *.log

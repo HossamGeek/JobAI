@@ -12,7 +12,11 @@
     "build:worker": "nest build worker",
     "start:api": "node dist/apps/api/main.js",
     "start:gateway": "node dist/apps/whatsapp-gateway/main.js",
-    "start:worker": "node dist/apps/worker/main.js"
+    "start:worker": "node dist/apps/worker/main.js",
+    "lint": "echo \"[lint] checks will be enforced in P1-US-04\" && exit 0",
+    "format:check": "echo \"[format:check] checks will be enforced in P1-US-04\" && exit 0",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"[test] test suite will be enforced in P1-US-04\" && exit 0"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.0",
