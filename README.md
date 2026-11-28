@@ -1,0 +1,58 @@
+# JobAi
+
+## Prerequisites
+
+- Node.js `>=20.11.0`
+- npm `>=10.2.0`
+
+Check the installed versions before starting:
+
+```sh
+node --version
+npm --version
+```
+
+## Install
+
+From the repository root, install the locked dependencies:
+
+```sh
+npm ci
+```
+
+No globally installed Nest CLI is required; the npm scripts use the repository's local dependencies.
+
+## Build
+
+Build each application independently:
+
+```sh
+npm run build:api
+npm run build:gateway
+npm run build:worker
+```
+
+## Run
+
+Start one application at a time after building it:
+
+```sh
+npm run start:api
+npm run start:gateway
+npm run start:worker
+```
+
+The API listens on port `3000` by default. The WhatsApp gateway and worker run as standalone NestJS
+application contexts and do not open an HTTP listener.
+
+Stop the running application with `Ctrl+C`. This sends `SIGINT`; process managers may use `SIGTERM` for
+the same graceful shutdown path.
+
+## Troubleshooting
+
+- **Port 3000 is already in use:** stop the process currently listening on port 3000, then run
+  `npm run start:api` again. The gateway and worker do not use this HTTP port.
+- **Dependencies are missing:** run `npm ci` from the repository root, then retry the build or start
+  command.
+- **Node.js or npm version mismatch:** compare `node --version` and `npm --version` with the versions
+  in [Prerequisites](#prerequisites), then switch to a supported installation before running `npm ci`.
