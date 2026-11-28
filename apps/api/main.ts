@@ -1,11 +1,12 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@app/config';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 
-  const port = Number(process.env.PORT ?? 3000);
+  const port = app.get(ConfigService).appPort;
 
   try {
     await app.listen(port);
