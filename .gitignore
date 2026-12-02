@@ -39,3 +39,9 @@ Thumbs.db
 opencode.json
 .agent-workflow
 mdPlanFiles
+
+# Local database backups
+backups/
+*.sql
+*.dump
+docs
