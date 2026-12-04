@@ -45,6 +45,19 @@ npm run start:worker
 The API listens on port `3000` by default. The WhatsApp gateway and worker run as standalone NestJS
 application contexts and do not open an HTTP listener.
 
+## Database integration tests
+
+Create a dedicated PostgreSQL database such as `jobai_test`, then set `TEST_DATABASE_URL` explicitly.
+It must not be the development `DATABASE_URL` or the `jobai` database. Run the isolated migration and
+database wiring checks with:
+
+```sh
+npm run test:integration:db
+```
+
+The suite fails closed when `TEST_DATABASE_URL` is missing, malformed, unreachable, or not clearly
+identified as a test database. It never invokes the development database CLI workflow.
+
 Stop the running application with `Ctrl+C`. This sends `SIGINT`; process managers may use `SIGTERM` for
 the same graceful shutdown path.
 

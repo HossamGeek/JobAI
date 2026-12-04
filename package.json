@@ -13,6 +13,7 @@
     "db:migrate": "tsc -p tsconfig.database.json && node infrastructure/database/typeorm-cli.cjs migration:run",
     "db:revert": "tsc -p tsconfig.database.json && node infrastructure/database/typeorm-cli.cjs migration:revert",
     "db:migrate:show": "tsc -p tsconfig.database.json && node infrastructure/database/typeorm-cli.cjs migration:show",
+    "test:integration:db": "tsc -p tsconfig.integration.json && node test/integration/run-database-integration.cjs",
     "start:api": "node dist/apps/api/main.js",
     "start:gateway": "node dist/apps/whatsapp-gateway/main.js",
     "start:worker": "node dist/apps/worker/main.js",
