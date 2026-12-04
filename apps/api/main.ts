@@ -12,7 +12,7 @@ async function bootstrap(): Promise<void> {
     await app.listen(port);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`API failed to listen on port ${port}: ${message}`);
+    console.error(`API failed to listen on port ${port} with error: ${message}`);
     await app.close();
     process.exitCode = 1;
   }
