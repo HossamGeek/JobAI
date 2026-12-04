@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist",
+    "declaration": false,
+    "sourceMap": false,
+    "incremental": false
+  },
+  "include": [
+    "libs/common/**/*.ts",
+    "libs/config/**/*.ts",
+    "libs/database/**/*.ts",
+    "infrastructure/database/migrations/**/*.ts",
+    "test/integration/**/*.ts"
+  ],
+  "exclude": [
+    "libs/**/*.spec.ts"
+  ]
+}
