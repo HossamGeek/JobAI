@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppEnvironment } from '@app/common';
-import {
-  type DatabaseConfig,
-  type EnvConfig,
-  type RedisConfig,
-  validateEnv,
-} from './env.schema';
+import { type DatabaseConfig, type EnvConfig, type RedisConfig, validateEnv } from './env.schema';
 
 @Injectable()
 export class ConfigService {

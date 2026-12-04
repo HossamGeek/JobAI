@@ -30,15 +30,11 @@ function connectionOptions(database: DatabaseConfig): DataSourceOptions {
   };
 }
 
-export function createPostgresDataSourceOptions(
-  database: DatabaseConfig,
-): DataSourceOptions {
+export function createPostgresDataSourceOptions(database: DatabaseConfig): DataSourceOptions {
   return connectionOptions(database);
 }
 
-export function createNestTypeOrmOptions(
-  database: DatabaseConfig,
-): TypeOrmModuleOptions {
+export function createNestTypeOrmOptions(database: DatabaseConfig): TypeOrmModuleOptions {
   return {
     ...connectionOptions(database),
     autoLoadEntities: true,

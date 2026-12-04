@@ -6,9 +6,7 @@ export interface TestDatabaseConfig {
   readonly rawEnv: Record<string, string | undefined>;
 }
 
-function requiredTestDatabaseUrl(
-  rawEnv: Record<string, string | undefined>,
-): string {
+function requiredTestDatabaseUrl(rawEnv: Record<string, string | undefined>): string {
   const value = rawEnv.TEST_DATABASE_URL?.trim();
   if (!value) {
     throw new Error('TEST_DATABASE_URL is required and must be an isolated test database');
@@ -51,9 +49,7 @@ export function loadTestDatabaseConfig(
     (developmentDatabaseName &&
       testDatabaseName.toLowerCase() === developmentDatabaseName.toLowerCase())
   ) {
-    throw new Error(
-      'TEST_DATABASE_URL must not target the development database',
-    );
+    throw new Error('TEST_DATABASE_URL must not target the development database');
   }
 
   const testEnvironment = {
@@ -68,9 +64,7 @@ export function loadTestDatabaseConfig(
   } catch (error: unknown) {
     if (error instanceof Error) {
       throw new Error(
-        `TEST_DATABASE_URL is invalid: ${redactDatabaseSecrets(error.message, [
-          testUrl,
-        ])}`,
+        `TEST_DATABASE_URL is invalid: ${redactDatabaseSecrets(error.message, [testUrl])}`,
       );
     }
     throw new Error('TEST_DATABASE_URL is invalid');

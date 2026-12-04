@@ -3,19 +3,9 @@ const Module = require('node:module');
 const path = require('node:path');
 
 const repositoryRoot = path.resolve(__dirname, '../..');
-const dataSourcePath = path.join(
-  repositoryRoot,
-  'dist',
-  'libs',
-  'database',
-  'data-source.js',
-);
+const dataSourcePath = path.join(repositoryRoot, 'dist', 'libs', 'database', 'data-source.js');
 const command = process.argv[2];
-const allowedCommands = new Set([
-  'migration:run',
-  'migration:revert',
-  'migration:show',
-]);
+const allowedCommands = new Set(['migration:run', 'migration:revert', 'migration:show']);
 const flagNames = new Set(['--fake', '--pretty', '--transaction', '--log']);
 
 function loadRootEnv() {
@@ -60,12 +50,7 @@ function registerCompiledAliases() {
         match[1],
         (match[2] || '/index').slice(1),
       );
-      return originalResolveFilename.call(
-        this,
-        libraryPath,
-        parent,
-        ...rest,
-      );
+      return originalResolveFilename.call(this, libraryPath, parent, ...rest);
     }
     return originalResolveFilename.call(this, request, parent, ...rest);
   };
@@ -92,9 +77,7 @@ function forwardedArguments(argumentsList) {
 }
 
 if (!allowedCommands.has(command)) {
-  throw new Error(
-    'Only migration:run, migration:revert, and migration:show are allowed',
-  );
+  throw new Error('Only migration:run, migration:revert, and migration:show are allowed');
 }
 
 loadRootEnv();

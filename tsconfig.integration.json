@@ -14,7 +14,5 @@
     "infrastructure/database/migrations/**/*.ts",
     "test/integration/**/*.ts"
   ],
-  "exclude": [
-    "libs/**/*.spec.ts"
-  ]
+  "exclude": ["libs/**/*.spec.ts"]
 }

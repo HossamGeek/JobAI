@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist-test",
+    "declaration": false,
+    "sourceMap": false,
+    "incremental": false
+  },
+  "include": [
+    "libs/database/database.spec.ts",
+    "libs/config/**/*.ts",
+    "libs/common/**/*.ts",
+    "libs/database/**/*.ts",
+    "infrastructure/database/migrations/**/*.ts"
+  ]
+}

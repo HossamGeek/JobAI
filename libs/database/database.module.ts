@@ -22,8 +22,7 @@ type ConnectionOptions = DataSourceOptions & {
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) =>
-        createNestTypeOrmOptions(config.database),
+      useFactory: (config: ConfigService) => createNestTypeOrmOptions(config.database),
       dataSourceFactory: async (options) => {
         const logger = new Logger(DatabaseModule.name);
         if (!options) {
@@ -37,9 +36,7 @@ type ConnectionOptions = DataSourceOptions & {
           const code = classifyDatabaseError(error);
           const message = error instanceof Error ? error.message : String(error);
           const safeMessage = redactDatabaseSecrets(message, [
-            typeof connectionOptions.password === 'string'
-              ? connectionOptions.password
-              : undefined,
+            typeof connectionOptions.password === 'string' ? connectionOptions.password : undefined,
             connectionOptions.url,
           ]);
           const target = {
@@ -48,17 +45,10 @@ type ConnectionOptions = DataSourceOptions & {
             database: connectionOptions.database,
           };
           logger.error({ code, target, message: safeMessage });
-          throw new DatabaseConnectionError(
-            code,
-            safeMessage,
-            target,
-            [
-              typeof connectionOptions.password === 'string'
-                ? connectionOptions.password
-                : undefined,
-              connectionOptions.url,
-            ],
-          );
+          throw new DatabaseConnectionError(code, safeMessage, target, [
+            typeof connectionOptions.password === 'string' ? connectionOptions.password : undefined,
+            connectionOptions.url,
+          ]);
         }
       },
     }),
@@ -66,9 +56,7 @@ type ConnectionOptions = DataSourceOptions & {
   exports: [TypeOrmModule],
 })
 export class DatabaseModule {
-  static forFeature(
-    entities: Parameters<typeof TypeOrmModule.forFeature>[0],
-  ): DynamicModule {
+  static forFeature(entities: Parameters<typeof TypeOrmModule.forFeature>[0]): DynamicModule {
     return TypeOrmModule.forFeature(entities);
   }
 }

@@ -49,9 +49,8 @@ export function redactDatabaseSecrets(
   message: string,
   secrets: readonly (string | undefined)[] = [],
 ): string {
-  let redacted = message.replace(
-    /postgres(?:ql)?:\/\/[^\s"'`]+/gi,
-    (value) => sanitizeDatabaseUrl(value),
+  let redacted = message.replace(/postgres(?:ql)?:\/\/[^\s"'`]+/gi, (value) =>
+    sanitizeDatabaseUrl(value),
   );
   redacted = redacted.replace(/(password\s*=\s*)[^;\s,]+/gi, '$1[REDACTED]');
   for (const secret of secrets) {
