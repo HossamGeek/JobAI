@@ -36,6 +36,7 @@ Thumbs.db
 .commandcode
 .opencode
 .delegate
+.omp
 opencode.json
 .agent-workflow
 mdPlanFiles
