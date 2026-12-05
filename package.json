@@ -20,12 +20,14 @@
     "lint:eslint": "eslint .",
     "arch:check": "depcruise apps libs infrastructure/database --config .dependency-cruiser.cjs",
     "lint": "npm run lint:eslint && npm run arch:check",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --end-of-line auto",
     "format:write": "prettier --write .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.database.json --noEmit && tsc -p tsconfig.integration.json --noEmit",
+    "build": "npm run build:all",
     "build:all": "npm run build:api && npm run build:gateway && npm run build:worker",
     "test:quality": "node --test test/unit/quality/architecture-and-lint.spec.mjs",
-    "test": "echo \"[test] test suite will be enforced in P1-US-04\" && exit 0"
+    "test:unit": "npm run test:quality",
+    "test": "npm run test:unit"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.0",

@@ -58,6 +58,25 @@ npm run test:integration:db
 The suite fails closed when `TEST_DATABASE_URL` is missing, malformed, unreachable, or not clearly
 identified as a test database. It never invokes the development database CLI workflow.
 
+## Continuous integration
+
+GitHub Actions runs the repository checks for pull requests targeting `dev` or `main`, and for pushes to `main`:
+
+```sh
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration:db
+npm run build:all
+```
+
+The workflow uses a pinned Node.js LTS version and a CI-owned PostgreSQL service with a dedicated
+`jobai_test` database. The workflow credentials are disposable test values, not deployment secrets.
+Branch protection and required-check configuration remain operator-managed repository settings.
+
+
 Stop the running application with `Ctrl+C`. This sends `SIGINT`; process managers may use `SIGTERM` for
 the same graceful shutdown path.
 
