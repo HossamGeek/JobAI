@@ -79,6 +79,12 @@ module.exports = {
       to: { path: '^libs/(?!validation/)[^/]+/(?!index\\.ts$)' },
     },
     {
+      name: 'no-future-lib-deep-imports',
+      severity: 'error',
+      from: { path: '^libs/(?!common/|config/|database/|error/|queue/|validation/)[^/]+/' },
+      to: { path: '^libs/[^/]+/(?!index\\.ts$)' },
+    },
+    {
       name: 'no-nested-lib-src',
       severity: 'error',
       from: { pathNot: '^node_modules' },

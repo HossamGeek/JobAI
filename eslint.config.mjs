@@ -59,6 +59,22 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../*/**'],
+              message: 'Applications must not import another application.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.cjs', '**/*.mjs', '**/*.config.{js,mjs,cjs}', 'tools/**/*.mjs', 'test/**/*.mjs'],
     languageOptions: {
       globals: {

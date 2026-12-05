@@ -19,8 +19,13 @@ function run(command, args, cwd = root) {
   return spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
-    shell: command === npm,
+    shell: command === npm || (process.platform === 'win32' && command.endsWith('.cmd')),
   });
+}
+
+function assertSpawned(result) {
+  assert.equal(result.error, undefined, `command failed to spawn: ${result.error?.message}`);
+  assert.equal(typeof result.status, 'number', 'command did not return an exit status');
 }
 
 async function withTempDirectory(callback) {
@@ -44,6 +49,7 @@ test('malformed TypeScript fails typecheck', async () => {
     const file = join(directory, 'malformed.ts');
     await writeFile(file, 'const answer: string = 42;\n', 'utf8');
     const result = run(tsc, ['--noEmit', '--skipLibCheck', file]);
+    assertSpawned(result);
     assert.notEqual(result.status, 0);
   });
 });
@@ -52,13 +58,8 @@ test('a circular fixture fails dependency-cruiser', async () => {
   await withTempDirectory(async (directory) => {
     await writeFile(join(directory, 'a.ts'), "import './b';\n", 'utf8');
     await writeFile(join(directory, 'b.ts'), "import './a';\n", 'utf8');
-    const config = join(directory, 'cruise.cjs');
-    await writeFile(
-      config,
-      `module.exports = { forbidden: [{ name: 'cycle', severity: 'error', from: {}, to: { circular: true } }] };`,
-      'utf8',
-    );
-    const result = run(depcruise, ['.', '--config', config], directory);
+    const result = run(depcruise, [directory, '--config', join(root, '.dependency-cruiser.cjs')]);
+    assertSpawned(result);
     assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
   });
 });
@@ -85,6 +86,7 @@ test('architecture boundaries reject app-to-app and library-to-app imports', asy
       '--config',
       '.dependency-cruiser.cjs',
     ]);
+    assertSpawned(appViolation);
     assert.notEqual(appViolation.status, 0, `${appViolation.stdout}\n${appViolation.stderr}`);
 
     await writeFile(
@@ -99,6 +101,7 @@ test('architecture boundaries reject app-to-app and library-to-app imports', asy
       '--config',
       '.dependency-cruiser.cjs',
     ]);
+    assertSpawned(libraryViolation);
     assert.notEqual(
       libraryViolation.status,
       0,
@@ -123,6 +126,7 @@ test('AST ownership rule rejects runtime contracts and permits feature contracts
       'utf8',
     );
     const rejected = run(eslint, [eslintCli, fixtureRoot]);
+    assertSpawned(rejected);
     assert.notEqual(rejected.status, 0, `${rejected.stdout}\n${rejected.stderr}`);
 
     await rm(join(fixtureRoot, 'bad.service.ts'), { force: true });
@@ -132,6 +136,7 @@ test('AST ownership rule rejects runtime contracts and permits feature contracts
       'utf8',
     );
     const accepted = run(eslint, [eslintCli, fixtureRoot]);
+    assertSpawned(accepted);
     assert.equal(accepted.status, 0, `${accepted.stdout}\n${accepted.stderr}`);
   } finally {
     await rm(fixtureRoot, { recursive: true, force: true });
@@ -144,6 +149,7 @@ test('format check is non-mutating and rejects a formatting violation', async ()
     const source = 'const value={answer:42}\n';
     await writeFile(file, source, 'utf8');
     const result = run(prettier, ['--check', file]);
+    assertSpawned(result);
     assert.notEqual(result.status, 0);
     assert.equal(await readFile(file, 'utf8'), source);
   });
@@ -152,8 +158,10 @@ test('format check is non-mutating and rejects a formatting violation', async ()
 test('generated paths are excluded from repository checks', async () => {
   const generated = join(root, 'dist', '.quality-generated.js');
   try {
+    await mkdir(join(root, 'dist'), { recursive: true });
     await writeFile(generated, 'const value={answer:42}\n', 'utf8');
     const result = run(npm, ['run', 'format:check']);
+    assertSpawned(result);
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   } finally {
     await rm(generated, { force: true });
@@ -179,6 +187,7 @@ test('build:all propagates a failing app build', async () => {
       'utf8',
     );
     const result = run(npm, ['run', 'build:all'], directory);
+    assertSpawned(result);
     assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
   });
 });
