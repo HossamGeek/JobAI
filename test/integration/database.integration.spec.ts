@@ -14,10 +14,7 @@ import {
   createAppDataSource,
 } from '@app/database';
 import { assertIsolatedTestDatabase, loadTestDatabaseConfig } from './database-test-config';
-import {
-  withIsolatedTestDataSource,
-  type IsolatedDataSourceContext,
-} from './database-test-setup';
+import { withIsolatedTestDataSource, type IsolatedDataSourceContext } from './database-test-setup';
 
 @Module({ imports: [ConfigModule, DatabaseModule] })
 class IntegrationRootModule {}
@@ -96,7 +93,7 @@ test('TypeORM migrations support isolated up, repeated up, and down', async () =
     const firstRun = await dataSource.runMigrations();
     assert.equal(firstRun.length, 1);
     const table = await dataSource.query(
-       `SELECT column_name, data_type FROM information_schema.columns
+      `SELECT column_name, data_type FROM information_schema.columns
         WHERE table_schema = current_schema() AND table_name = 'phase_one_probe'
         ORDER BY ordinal_position`,
     );
@@ -111,49 +108,50 @@ test('TypeORM migrations support isolated up, repeated up, and down', async () =
       ],
     );
 
-    const migrationRows = await dataSource.query(
-      `SELECT name FROM "migrations" WHERE name = $1`,
-      ['CreatePhaseOneProbe1796282218754'],
-    );
+    const migrationRows = await dataSource.query(`SELECT name FROM "migrations" WHERE name = $1`, [
+      'CreatePhaseOneProbe1796282218754',
+    ]);
     assert.equal(migrationRows.length, 1);
 
     const secondRun = await dataSource.runMigrations();
     assert.equal(secondRun.length, 0);
-    assert.equal(
-      (await dataSource.query(`SELECT 1 FROM "phase_one_probe"`)).length,
-      0,
-    );
+    assert.equal((await dataSource.query(`SELECT 1 FROM "phase_one_probe"`)).length, 0);
 
-    await dataSource.query(
-      `CREATE TABLE "integration_sentinel_probe" ("id" integer PRIMARY KEY)`,
-    );
+    await dataSource.query(`CREATE TABLE "integration_sentinel_probe" ("id" integer PRIMARY KEY)`);
     await dataSource.undoLastMigration();
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'phase_one_probe'`,
-      )).length,
+        )
+      ).length,
       0,
     );
     assert.equal(
-      (await dataSource.query(
-        `SELECT name FROM "migrations" WHERE name = $1`,
-        ['CreatePhaseOneProbe1796282218754'],
-      )).length,
+      (
+        await dataSource.query(`SELECT name FROM "migrations" WHERE name = $1`, [
+          'CreatePhaseOneProbe1796282218754',
+        ])
+      ).length,
       0,
     );
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'phase_one_probe'`,
-      )).length,
+        )
+      ).length,
       0,
     );
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'integration_sentinel_probe'`,
-      )).length,
+        )
+      ).length,
       1,
     );
   });
@@ -171,17 +169,23 @@ test('Nest DatabaseModule uses the isolated database with schema changes disable
       NODE_ENV: 'test',
       REDIS_PORT: '6380',
     });
-    let application: { get<T>(token: new (...args: any[]) => T): T; close(): Promise<void> } | undefined;
+    let application:
+      { get<T>(token: new (...args: any[]) => T): T; close(): Promise<void> } | undefined;
     try {
-      application = await NestFactory.createApplicationContext(
-        IntegrationRootModule as never,
-        { logger: false },
-      );
+      application = await NestFactory.createApplicationContext(IntegrationRootModule as never, {
+        logger: false,
+      });
       const dataSource = application.get(DataSource);
-       assert.equal(dataSource.options.synchronize, false);
-       assert.equal(dataSource.options.migrationsRun, false);
-       assert.equal((await dataSource.query('SELECT current_database()'))[0].current_database, config.database.database);
-       assert.equal((await dataSource.query('SELECT COUNT(*)::int AS count FROM "phase_one_probe"'))[0].count, 0);
+      assert.equal(dataSource.options.synchronize, false);
+      assert.equal(dataSource.options.migrationsRun, false);
+      assert.equal(
+        (await dataSource.query('SELECT current_database()'))[0].current_database,
+        config.database.database,
+      );
+      assert.equal(
+        (await dataSource.query('SELECT COUNT(*)::int AS count FROM "phase_one_probe"'))[0].count,
+        0,
+      );
     } finally {
       await application?.close();
       for (const [key, value] of Object.entries(previous)) {
@@ -235,10 +239,7 @@ test('missing database is classified and redacts secrets', async () => {
     const missingDatabase = withDatabaseUrl(context, (url) => {
       url.pathname = `/missing_jobai_test_${process.pid}`;
     });
-    await expectInitializationFailure(
-      missingDatabase,
-      DatabaseErrorCode.DatabaseNotFound,
-    );
+    await expectInitializationFailure(missingDatabase, DatabaseErrorCode.DatabaseNotFound);
 
     const redacted = redactDatabaseSecrets(
       `postgresql://jobai:secret@127.0.0.1:5433/jobai_test password=secret`,
@@ -271,23 +272,19 @@ test('wrong database password is classified without leaking credentials', async 
 
 test('pre-run recovery and finally cleanup remove only test-owned objects', async () => {
   await withIsolatedTestDataSource(async ({ dataSource }) => {
-    await dataSource.query(
-      `CREATE TABLE "phase_one_probe" ("id" uuid NOT NULL)`,
-    );
-    await dataSource.query(
-      `CREATE TABLE "migrations" ("id" integer NOT NULL)`,
-    );
+    await dataSource.query(`CREATE TABLE "phase_one_probe" ("id" uuid NOT NULL)`);
+    await dataSource.query(`CREATE TABLE "migrations" ("id" integer NOT NULL)`);
   });
 
   await withIsolatedTestDataSource(async ({ dataSource }) => {
-    await dataSource.query(
-      `CREATE TABLE "non_test_owned_probe" ("id" integer PRIMARY KEY)`,
-    );
+    await dataSource.query(`CREATE TABLE "non_test_owned_probe" ("id" integer PRIMARY KEY)`);
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name IN ('phase_one_probe', 'migrations')`,
-      )).length,
+        )
+      ).length,
       0,
     );
     await assert.rejects(
@@ -301,10 +298,12 @@ test('pre-run recovery and finally cleanup remove only test-owned objects', asyn
       /intentional assertion failure/u,
     );
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'non_test_owned_probe'`,
-      )).length,
+        )
+      ).length,
       1,
     );
     await dataSource.query(`DROP TABLE "non_test_owned_probe"`);
@@ -312,10 +311,12 @@ test('pre-run recovery and finally cleanup remove only test-owned objects', asyn
 
   await withIsolatedTestDataSource(async ({ dataSource }) => {
     assert.equal(
-      (await dataSource.query(
-        `SELECT 1 FROM information_schema.tables
+      (
+        await dataSource.query(
+          `SELECT 1 FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'integration_sentinel_probe'`,
-      )).length,
+        )
+      ).length,
       0,
     );
   });

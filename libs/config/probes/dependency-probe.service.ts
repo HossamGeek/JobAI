@@ -14,7 +14,12 @@ export class DependencyProbeService implements OnModuleInit {
   }
 
   async probePostgres(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
-    return this.probe('PostgreSQL', this.config.database.host, this.config.database.port, timeoutMs);
+    return this.probe(
+      'PostgreSQL',
+      this.config.database.host,
+      this.config.database.port,
+      timeoutMs,
+    );
   }
 
   async probeRedis(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
@@ -42,7 +47,9 @@ export class DependencyProbeService implements OnModuleInit {
         }
       };
 
-      socket.setTimeout(timeoutMs, () => finish(new Error(`connection timed out after ${timeoutMs}ms`)));
+      socket.setTimeout(timeoutMs, () =>
+        finish(new Error(`connection timed out after ${timeoutMs}ms`)),
+      );
       socket.once('connect', () => finish());
       socket.once('error', (error) => finish(error));
     });

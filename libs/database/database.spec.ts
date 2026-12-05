@@ -3,15 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { validateEnv } from '@app/config';
-import {
-  DatabaseErrorCode,
-  classifyDatabaseError,
-  redactDatabaseSecrets,
-} from './database-error';
-import {
-  createNestTypeOrmOptions,
-  createPostgresDataSourceOptions,
-} from './database.options';
+import { DatabaseErrorCode, classifyDatabaseError, redactDatabaseSecrets } from './database-error';
+import { createNestTypeOrmOptions, createPostgresDataSourceOptions } from './database.options';
 import { CreatePhaseOneProbe1796282218754 } from '../../infrastructure/database/migrations/1796282218754-CreatePhaseOneProbe';
 
 const database = {
@@ -39,10 +32,7 @@ test('database options enforce safe schema settings', () => {
 });
 
 test('missing and malformed database URLs are rejected', () => {
-  assert.throws(
-    () => validateEnv({}),
-    /DATABASE_URL is required/,
-  );
+  assert.throws(() => validateEnv({}), /DATABASE_URL is required/);
   assert.throws(
     () =>
       validateEnv({
@@ -55,22 +45,13 @@ test('missing and malformed database URLs are rejected', () => {
 });
 
 test('database errors are classified and secrets are redacted', () => {
-  assert.equal(
-    classifyDatabaseError({ code: '28P01' }),
-    DatabaseErrorCode.AuthFailed,
-  );
+  assert.equal(classifyDatabaseError({ code: '28P01' }), DatabaseErrorCode.AuthFailed);
   assert.equal(
     classifyDatabaseError({ code: 'ECONNREFUSED' }),
     DatabaseErrorCode.ConnectionRefused,
   );
-  assert.equal(
-    classifyDatabaseError({ code: 'ETIMEDOUT' }),
-    DatabaseErrorCode.ConnectionTimeout,
-  );
-  assert.equal(
-    classifyDatabaseError({ code: '3D000' }),
-    DatabaseErrorCode.DatabaseNotFound,
-  );
+  assert.equal(classifyDatabaseError({ code: 'ETIMEDOUT' }), DatabaseErrorCode.ConnectionTimeout);
+  assert.equal(classifyDatabaseError({ code: '3D000' }), DatabaseErrorCode.DatabaseNotFound);
 
   const message = redactDatabaseSecrets(
     'postgresql://user:secret@example.test/db password=secret',
@@ -81,10 +62,7 @@ test('database errors are classified and secrets are redacted', () => {
 });
 
 test('the CLI data source is a single TypeORM DataSource export', async () => {
-  const source = await readFile(
-    join(process.cwd(), 'libs/database/data-source.ts'),
-    'utf8',
-  );
+  const source = await readFile(join(process.cwd(), 'libs/database/data-source.ts'), 'utf8');
   assert.equal((source.match(/new DataSource|createAppDataSource\(\)/gu) || []).length, 1);
   assert.match(source, /export default createAppDataSource\(\)/u);
 });

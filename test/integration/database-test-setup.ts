@@ -6,15 +6,9 @@ import {
   type TestDatabaseConfig,
 } from './database-test-config';
 
-const TEST_OWNED_TABLES = [
-  'phase_one_probe',
-  'migrations',
-  'integration_sentinel_probe',
-] as const;
+const TEST_OWNED_TABLES = ['phase_one_probe', 'migrations', 'integration_sentinel_probe'] as const;
 
-export async function cleanupTestOwnedObjects(
-  dataSource: DataSource,
-): Promise<void> {
+export async function cleanupTestOwnedObjects(dataSource: DataSource): Promise<void> {
   for (const table of TEST_OWNED_TABLES) {
     await dataSource.query(`DROP TABLE IF EXISTS "${table}"`);
   }
@@ -31,14 +25,11 @@ export interface IsolatedDataSourceOptions {
 
 export async function withIsolatedTestDataSource<T>(
   optionsOrCallback:
-    | IsolatedDataSourceOptions
-    | ((context: IsolatedDataSourceContext) => Promise<T>),
+    IsolatedDataSourceOptions | ((context: IsolatedDataSourceContext) => Promise<T>),
   maybeCallback?: (context: IsolatedDataSourceContext) => Promise<T>,
 ): Promise<T> {
-  const options =
-    typeof optionsOrCallback === 'function' ? {} : optionsOrCallback;
-  const callback =
-    typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback;
+  const options = typeof optionsOrCallback === 'function' ? {} : optionsOrCallback;
+  const callback = typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback;
   if (!callback) {
     throw new Error('An isolated database callback is required');
   }

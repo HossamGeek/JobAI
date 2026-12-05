@@ -20,7 +20,8 @@ function loadRootEnv() {
       value.length >= 2 &&
       ((value.startsWith('"') && value.endsWith('"')) ||
         (value.startsWith("'") && value.endsWith("'")))
-    ) value = value.slice(1, -1);
+    )
+      value = value.slice(1, -1);
     if (key && process.env[key] === undefined) process.env[key] = value;
   }
 }

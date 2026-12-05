@@ -1,0 +1,13 @@
+dist/
+dist-test/
+coverage/
+node_modules/
+.eslintcache
+.agent*/
+.opencode/
+.delegate/
+.omp/
+infrastructure/automation/
+mdPlanFiles/
+backups/
+README.md

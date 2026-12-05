@@ -34,10 +34,7 @@ export function sanitizeDatabaseUrl(value: string): string {
   }
 }
 
-function requiredValue(
-  rawEnv: Record<string, string | undefined>,
-  name: string,
-): string {
+function requiredValue(rawEnv: Record<string, string | undefined>, name: string): string {
   const value = rawEnv[name];
   if (!value?.trim()) {
     throw new Error(`${name} is required`);
@@ -98,9 +95,7 @@ function parseDatabaseUrl(value: string): DatabaseConfig {
   };
 }
 
-export function validateEnv(
-  rawEnv: Record<string, string | undefined>,
-): EnvConfig {
+export function validateEnv(rawEnv: Record<string, string | undefined>): EnvConfig {
   try {
     const databaseUrl = requiredValue(rawEnv, 'DATABASE_URL');
     const nodeEnvValue = requiredValue(rawEnv, 'NODE_ENV');
@@ -108,9 +103,7 @@ export function validateEnv(
       (environment) => environment === nodeEnvValue,
     );
     if (!nodeEnv) {
-      throw new Error(
-        `NODE_ENV must be one of: ${Object.values(AppEnvironment).join(', ')}`,
-      );
+      throw new Error(`NODE_ENV must be one of: ${Object.values(AppEnvironment).join(', ')}`);
     }
 
     return {

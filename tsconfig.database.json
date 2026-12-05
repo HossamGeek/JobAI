@@ -4,8 +4,5 @@
     "rootDir": ".",
     "outDir": "./dist"
   },
-  "include": [
-    "libs/database/data-source.ts",
-    "infrastructure/database/migrations/**/*.ts"
-  ]
+  "include": ["libs/database/data-source.ts", "infrastructure/database/migrations/**/*.ts"]
 }

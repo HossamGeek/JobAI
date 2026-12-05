@@ -38,3 +38,35 @@ Libraries use a flat layout directly below `libs/<library>/`; libraries must not
 `src/` directory. Each reusable library exposes one public `index.ts`. Consumers should import from
 `@app/<library>` or its documented public subpaths rather than reaching into application-relative
 paths or private implementation details.
+
+## Enforced dependency boundaries
+
+The repository enforces these directions with `dependency-cruiser` and ESLint:
+
+- Applications may depend on libraries, but one application may not import another application.
+- Libraries may depend on lower-level libraries such as `common`, but libraries may never depend on
+  application code.
+- `libs/common` remains isolated from higher-level feature libraries (`config`, `database`, `error`,
+  `queue`, and `validation`).
+- Dependencies must not form cycles, bypass a library's public `index.ts`, or use a nested
+  `libs/<library>/src/` layout.
+
+Feature-private interfaces, enums, and constants remain valid in dedicated files. The local ESLint
+rule `local/no-contract-declarations-in-runtime-files` rejects interface and enum declarations in
+`*.service.ts`, `*.controller.ts`, and `*.processor.ts` files (excluding tests), directing those
+contracts to feature-private `interfaces/`, `enums/`, or `*.types.ts` files.
+
+## Repository quality commands
+
+Run these commands from the repository root:
+
+```text
+npm run format:check
+npm run typecheck
+npm run lint
+npm run arch:check
+npm run build:all
+npm run test:quality
+```
+
+`format:check` is read-only; use `format:write` only when intentionally updating formatting.
