@@ -17,8 +17,8 @@ env:
   APP_PORT: 3000
   REDIS_HOST: 127.0.0.1
   REDIS_PORT: 6380
-  DATABASE_URL: postgresql://jobai:jobai_ci_password@127.0.0.1:5432/jobai_dev
-  TEST_DATABASE_URL: postgresql://jobai:jobai_ci_password@127.0.0.1:5432/jobai_test
+  DATABASE_URL: postgresql://jobai@127.0.0.1:5432/jobai_dev
+  TEST_DATABASE_URL: postgresql://jobai@127.0.0.1:5432/jobai_test
 
 jobs:
   checks:
@@ -30,7 +30,7 @@ jobs:
         env:
           POSTGRES_DB: jobai_test
           POSTGRES_USER: jobai
-          POSTGRES_PASSWORD: jobai_ci_password
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-

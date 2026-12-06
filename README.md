@@ -1,5 +1,11 @@
 # JobAi
 
+## Phase 1 status
+
+Phase 1 provides safe startup defaults and observable API health state. The API exposes `/health/live` for process liveness and `/health/ready` for PostgreSQL/Redis reachability. Gmail and WhatsApp auto-send flags default to disabled, and no WhatsApp, OpenAI, or Gmail client is initialized.
+
+Phase 2 boundaries: provider clients, outbound sends, queue processing, authenticated dependency checks, domain modules, and production credential management remain deferred. See [docs/phase-1-handoff.md](docs/phase-1-handoff.md).
+
 ## Prerequisites
 
 - Node.js `>=20.11.0`
@@ -72,9 +78,8 @@ npm run test:integration:db
 npm run build:all
 ```
 
-The workflow uses a pinned Node.js LTS version and a CI-owned PostgreSQL service with a dedicated
-`jobai_test` database. The workflow credentials are disposable test values, not deployment secrets.
-Branch protection and required-check configuration remain operator-managed repository settings.
+The workflow uses a pinned Node.js LTS version and an ephemeral PostgreSQL service. Branch protection and
+required-check configuration remain operator-managed repository settings.
 
 
 Stop the running application with `Ctrl+C`. This sends `SIGINT`; process managers may use `SIGTERM` for

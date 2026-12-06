@@ -8,6 +8,7 @@
     "incremental": false
   },
   "include": [
+    "apps/api/**/*.ts",
     "libs/database/database.spec.ts",
     "libs/config/**/*.ts",
     "libs/common/**/*.ts",

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AppEnvironment } from '@app/common';
 import { ConfigModule } from '@app/config';
-import { DatabaseModule } from '@app/database';
+import { HealthController } from './controllers/health.controller';
 
-@Module({ imports: [ConfigModule, DatabaseModule] })
+@Module({ imports: [ConfigModule], controllers: [HealthController] })
 export class AppModule {
   static readonly environment = AppEnvironment.Development;
 }

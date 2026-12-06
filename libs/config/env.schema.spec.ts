@@ -36,6 +36,28 @@ test('validateEnv parses percent-encoded credentials', () => {
   assert.equal(config.database.password, 'p@ss:word');
 });
 
+test('validateEnv defaults outbound auto-send flags to false', () => {
+  const config = validateEnv({ ...baseEnv });
+
+  assert.equal(config.enableGmailAutoSend, false);
+  assert.equal(config.enableWhatsappAutoSend, false);
+});
+
+test('validateEnv parses explicit outbound auto-send flags', () => {
+  const config = validateEnv({
+    ...baseEnv,
+    ENABLE_GMAIL_AUTO_SEND: 'true',
+    ENABLE_WHATSAPP_AUTO_SEND: 'false',
+  });
+
+  assert.equal(config.enableGmailAutoSend, true);
+  assert.equal(config.enableWhatsappAutoSend, false);
+  assert.throws(
+    () => validateEnv({ ...baseEnv, ENABLE_GMAIL_AUTO_SEND: 'yes' }),
+    /ENABLE_GMAIL_AUTO_SEND must be true or false/u,
+  );
+});
+
 test('validateEnv maps valid environment values and defaults', () => {
   const config = validateEnv({ ...baseEnv });
   assert.equal(config.nodeEnv, AppEnvironment.Development);
