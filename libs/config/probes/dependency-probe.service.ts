@@ -34,20 +34,20 @@ export class DependencyProbeService {
   }
 
   private probe(host: string, port: number, timeoutMs: number): Promise<boolean> {
-    const { promise, resolve } = Promise.withResolvers<boolean>();
-    const socket: Socket = createConnection({ host, port });
-    let settled = false;
-    const finish = (available: boolean): void => {
-      if (settled) return;
-      settled = true;
-      socket.removeAllListeners();
-      socket.destroy();
-      resolve(available);
-    };
+    return new Promise<boolean>((resolve) => {
+      const socket: Socket = createConnection({ host, port });
+      let settled = false;
+      const finish = (available: boolean): void => {
+        if (settled) return;
+        settled = true;
+        socket.removeAllListeners();
+        socket.destroy();
+        resolve(available);
+      };
 
-    socket.setTimeout(timeoutMs, () => finish(false));
-    socket.once('connect', () => finish(true));
-    socket.once('error', () => finish(false));
-    return promise;
+      socket.setTimeout(timeoutMs, () => finish(false));
+      socket.once('connect', () => finish(true));
+      socket.once('error', () => finish(false));
+    });
   }
 }
