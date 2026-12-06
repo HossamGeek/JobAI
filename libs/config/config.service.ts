@@ -26,6 +26,14 @@ export class ConfigService {
     return this.config.redis;
   }
 
+  get enableGmailAutoSend(): boolean {
+    return this.config.enableGmailAutoSend;
+  }
+
+  get enableWhatsappAutoSend(): boolean {
+    return this.config.enableWhatsappAutoSend;
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === AppEnvironment.Production;
   }

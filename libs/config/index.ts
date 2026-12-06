@@ -7,4 +7,8 @@ export {
   sanitizeDatabaseUrl,
   validateEnv,
 } from './env.schema';
+export type {
+  DependencyReadiness,
+  DependencyStatus,
+} from './probes/dependency-readiness.interface';
 export { DependencyProbeService } from './probes/dependency-probe.service';

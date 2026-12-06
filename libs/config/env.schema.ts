@@ -19,6 +19,8 @@ export interface EnvConfig {
   appPort: number;
   database: DatabaseConfig;
   redis: RedisConfig;
+  enableGmailAutoSend: boolean;
+  enableWhatsappAutoSend: boolean;
 }
 
 const DATABASE_PROTOCOLS = new Set(['postgres:', 'postgresql:']);
@@ -40,6 +42,20 @@ function requiredValue(rawEnv: Record<string, string | undefined>, name: string)
     throw new Error(`${name} is required`);
   }
   return value.trim();
+}
+
+function parseBooleanFlag(rawEnv: Record<string, string | undefined>, name: string): boolean {
+  const value = rawEnv[name]?.trim().toLowerCase();
+  if (!value) {
+    return false;
+  }
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  throw new Error(`${name} must be true or false`);
 }
 
 function parsePort(
@@ -114,6 +130,8 @@ export function validateEnv(rawEnv: Record<string, string | undefined>): EnvConf
         host: rawEnv.REDIS_HOST?.trim() || '127.0.0.1',
         port: parsePort(rawEnv, 'REDIS_PORT'),
       },
+      enableGmailAutoSend: parseBooleanFlag(rawEnv, 'ENABLE_GMAIL_AUTO_SEND'),
+      enableWhatsappAutoSend: parseBooleanFlag(rawEnv, 'ENABLE_WHATSAPP_AUTO_SEND'),
     };
   } catch (error: unknown) {
     if (error instanceof Error) {

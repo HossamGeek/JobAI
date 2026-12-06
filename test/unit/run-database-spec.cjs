@@ -40,6 +40,8 @@ execFileSync(
     '--test',
     path.join(distRoot, 'libs/database/database.spec.js'),
     path.join(distRoot, 'libs/config/env.schema.spec.js'),
+    path.join(distRoot, 'libs/config/probes/dependency-probe.service.spec.js'),
+    path.join(distRoot, 'apps/api/controllers/health.controller.spec.js'),
   ],
   {
     cwd: root,

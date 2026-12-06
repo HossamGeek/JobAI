@@ -1,57 +1,53 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { createConnection, Socket } from 'node:net';
 import { ConfigService } from '../config.service';
+import type { DependencyReadiness } from './dependency-readiness.interface';
 
 @Injectable()
-export class DependencyProbeService implements OnModuleInit {
+export class DependencyProbeService {
   private static readonly DEFAULT_TIMEOUT_MS = 3000;
 
   constructor(private readonly config: ConfigService) {}
 
-  async onModuleInit(): Promise<void> {
-    await this.probePostgres();
-    await this.probeRedis();
+  async checkReadiness(
+    timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS,
+  ): Promise<DependencyReadiness> {
+    const [database, redis] = await Promise.all([
+      this.probePostgres(timeoutMs),
+      this.probeRedis(timeoutMs),
+    ]);
+    return {
+      ready: database && redis,
+      dependencies: {
+        database: database ? 'up' : 'down',
+        redis: redis ? 'up' : 'down',
+      },
+    };
   }
 
-  async probePostgres(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
-    return this.probe(
-      'PostgreSQL',
-      this.config.database.host,
-      this.config.database.port,
-      timeoutMs,
-    );
+  probePostgres(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
+    return this.probe(this.config.database.host, this.config.database.port, timeoutMs);
   }
 
-  async probeRedis(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
-    return this.probe('Redis', this.config.redis.host, this.config.redis.port, timeoutMs);
+  probeRedis(timeoutMs = DependencyProbeService.DEFAULT_TIMEOUT_MS): Promise<boolean> {
+    return this.probe(this.config.redis.host, this.config.redis.port, timeoutMs);
   }
 
-  private probe(
-    dependency: string,
-    host: string,
-    port: number,
-    timeoutMs: number,
-  ): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-      const socket: Socket = createConnection({ host, port });
-      let settled = false;
-      const finish = (error?: Error): void => {
-        if (settled) return;
-        settled = true;
-        socket.removeAllListeners();
-        socket.destroy();
-        if (error) {
-          reject(new Error(`${dependency} is unreachable at ${host}:${port}: ${error.message}`));
-        } else {
-          resolve(true);
-        }
-      };
+  private probe(host: string, port: number, timeoutMs: number): Promise<boolean> {
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+    const socket: Socket = createConnection({ host, port });
+    let settled = false;
+    const finish = (available: boolean): void => {
+      if (settled) return;
+      settled = true;
+      socket.removeAllListeners();
+      socket.destroy();
+      resolve(available);
+    };
 
-      socket.setTimeout(timeoutMs, () =>
-        finish(new Error(`connection timed out after ${timeoutMs}ms`)),
-      );
-      socket.once('connect', () => finish());
-      socket.once('error', (error) => finish(error));
-    });
+    socket.setTimeout(timeoutMs, () => finish(false));
+    socket.once('connect', () => finish(true));
+    socket.once('error', () => finish(false));
+    return promise;
   }
 }
