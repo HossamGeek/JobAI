@@ -34,7 +34,13 @@ Module._resolveFilename = function resolveFilename(request, parent, ...rest) {
 
 execFileSync(
   process.execPath,
-  ['--require', resolver, '--test', path.join(distRoot, 'libs/database/database.spec.js')],
+  [
+    '--require',
+    resolver,
+    '--test',
+    path.join(distRoot, 'libs/database/database.spec.js'),
+    path.join(distRoot, 'libs/config/env.schema.spec.js'),
+  ],
   {
     cwd: root,
     stdio: 'inherit',
