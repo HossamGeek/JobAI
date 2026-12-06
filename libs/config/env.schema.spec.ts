@@ -1,14 +1,7 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { AppEnvironment } from '@app/common';
 import { sanitizeDatabaseUrl, validateEnv } from './env.schema';
-
-declare const describe: (name: string, suite: () => void) => void;
-declare const it: (name: string, test: () => void) => void;
-declare const expect: (value: unknown) => {
-  toThrow(expected?: string | RegExp): void;
-  toContain(expected: string): void;
-  not: { toContain(expected: string): void };
-  toBe(expected: unknown): void;
-};
 
 const baseEnv = {
   DATABASE_URL: 'postgresql://jobai:secret@127.0.0.1:5433/jobai',
@@ -16,37 +9,37 @@ const baseEnv = {
   REDIS_PORT: '6380',
 };
 
-describe('validateEnv', () => {
-  it('requires DATABASE_URL', () => {
-    expect(() => validateEnv({ NODE_ENV: 'development', REDIS_PORT: '6380' })).toThrow(
-      'DATABASE_URL',
-    );
-  });
+test('validateEnv requires DATABASE_URL', () => {
+  assert.throws(
+    () => validateEnv({ NODE_ENV: 'development', REDIS_PORT: '6380' }),
+    /DATABASE_URL/u,
+  );
+});
 
-  it('rejects invalid and out-of-range ports', () => {
-    expect(() => validateEnv({ ...baseEnv, REDIS_PORT: 'abc' })).toThrow('REDIS_PORT');
-    expect(() => validateEnv({ ...baseEnv, REDIS_PORT: '70000' })).toThrow('REDIS_PORT');
-    expect(() => validateEnv({ ...baseEnv, APP_PORT: '0' })).toThrow('APP_PORT');
-  });
+test('validateEnv rejects invalid and out-of-range ports', () => {
+  assert.throws(() => validateEnv({ ...baseEnv, REDIS_PORT: 'abc' }), /REDIS_PORT/u);
+  assert.throws(() => validateEnv({ ...baseEnv, REDIS_PORT: '70000' }), /REDIS_PORT/u);
+  assert.throws(() => validateEnv({ ...baseEnv, APP_PORT: '0' }), /APP_PORT/u);
+});
 
-  it('does not expose database credentials in sanitized diagnostics', () => {
-    expect(sanitizeDatabaseUrl(baseEnv.DATABASE_URL)).not.toContain('secret');
-    expect(sanitizeDatabaseUrl(baseEnv.DATABASE_URL)).toContain('***');
-  });
+test('sanitizeDatabaseUrl does not expose database credentials', () => {
+  const sanitized = sanitizeDatabaseUrl(baseEnv.DATABASE_URL);
+  assert.equal(sanitized.includes('secret'), false);
+  assert.match(sanitized, /\*\*\*/u);
+});
 
-  it('parses percent-encoded credentials', () => {
-    const config = validateEnv({
-      ...baseEnv,
-      DATABASE_URL: 'postgresql://jobai:p%40ss%3Aword@127.0.0.1:5433/jobai',
-    });
-    expect(config.database.password).toBe('p@ss:word');
+test('validateEnv parses percent-encoded credentials', () => {
+  const config = validateEnv({
+    ...baseEnv,
+    DATABASE_URL: 'postgresql://jobai:p%40ss%3Aword@127.0.0.1:5433/jobai',
   });
+  assert.equal(config.database.password, 'p@ss:word');
+});
 
-  it('maps valid environment values and defaults', () => {
-    const config = validateEnv({ ...baseEnv });
-    expect(config.nodeEnv).toBe(AppEnvironment.Development);
-    expect(config.appPort).toBe(3000);
-    expect(config.redis.host).toBe('127.0.0.1');
-    expect(config.database.port).toBe(5433);
-  });
+test('validateEnv maps valid environment values and defaults', () => {
+  const config = validateEnv({ ...baseEnv });
+  assert.equal(config.nodeEnv, AppEnvironment.Development);
+  assert.equal(config.appPort, 3000);
+  assert.equal(config.redis.host, '127.0.0.1');
+  assert.equal(config.database.port, 5433);
 });
